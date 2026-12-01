@@ -18,6 +18,7 @@ const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
   { name: 'Services', href: '/services/cardiology', hasDropdown: true },
+  {name: ' Gallery', href:'/gallerys'},
   { name: 'Doctors', href: '/doctors' },
   { name: 'Facilities', href: '/facilities' },
   { name: 'Contact', href: '/contact' },
