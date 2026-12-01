@@ -1,6 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import { Source_Serif_4 } from 'next/font/google'
+
+const serif = Source_Serif_4({ subsets: ['latin'], weight: ['600', '700'] })
+
+// Hero background photo. Save your image in /public with this exact name
+// (change the extension here if yours is .png / .webp).
+const HERO_IMG = '/images/Patil-img.png'
 
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -189,180 +197,428 @@ function DoctorsSpotlight() {
   );
 }
 
+// ── EQUIPMENT SHOWCASE ───────────────────────────────────────────────────────
+// Save one photo per item in /public/images/equipment/ using the file names below
+// (change the extension in `img` if yours is .png / .webp). If a photo is missing,
+// a styled placeholder is shown instead, so the section never looks broken.
+
+const equipment = [
+  {
+    n: '01',
+    name: 'Ventilator',
+    icon: '🫁',
+    img: '/images/equipment/ventilator.jpg',
+    desc: 'A life-support machine that provides artificial breathing assistance to patients who are unable to breathe independently.',
+    tag: 'Life Support',
+  },
+  {
+    n: '02',
+    name: 'Defibrillator',
+    icon: '⚡',
+    img: '/images/equipment/defibrillator.jpg',
+    desc: 'An emergency medical device that delivers an electric shock to help restore a normal heart rhythm during cardiac emergencies.',
+    tag: 'Cardiac Emergency',
+  },
+  {
+    n: '03',
+    name: 'BiPAP Machine',
+    icon: '💨',
+    img: '/images/equipment/bipap.jpg',
+    desc: 'A non-invasive breathing support machine that helps patients with respiratory difficulties breathe more comfortably.',
+    tag: 'Respiratory Support',
+  },
+  {
+    n: '04',
+    name: 'ECG Machine',
+    icon: '📈',
+    img: '/images/equipment/ecg.jpg',
+    desc: 'Electrocardiogram: a medical device used to record the electrical activity and rhythm of the heart.',
+    tag: 'Heart Diagnostics',
+  },
+  {
+    n: '05',
+    name: 'Multiparameter Patient Monitor',
+    icon: '🩺',
+    img: '/images/equipment/patient-monitor.jpg',
+    desc: 'Continuously monitors important vital signs, giving the care team a live picture of the patient.',
+    tag: 'Continuous Monitoring',
+    vitals: ['Blood Pressure (BP)', 'Oxygen Saturation (SpO₂)', 'Heart Rate', 'Body Temperature', 'Respiratory Rate'],
+  },
+  {
+    n: '06',
+    name: 'Infusion Pump',
+    icon: '💧',
+    img: '/images/equipment/infusion-pump.jpg',
+    desc: 'A medical device that delivers medicines and fluids in accurately controlled quantities and at the prescribed rate.',
+    tag: 'Precise Dosing',
+  },
+  {
+    n: '07',
+    name: 'Operation Theatre',
+    icon: '🏥',
+    img: '/images/equipment/operation-theatre.jpg',
+    desc: 'A well-equipped and hygienic operation theatre designed to support surgical procedures.',
+    tag: 'Surgical Care',
+  },
+]
+
+/** Adds data-in="true" once the element scrolls into view (used for entrance animations). */
+function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setSeen(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.15 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return [ref, seen] as const
+}
+
+function EquipImage({ src, alt, icon, active }: { src: string; alt: string; icon: string; active: boolean }) {
+  const [ok, setOk] = useState(true)
+  return (
+    <>
+      {/* Placeholder / fallback */}
+      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0C6E91] via-[#0A4A68] to-[#0A1628]">
+        <span className="select-none text-8xl opacity-30 sm:text-9xl">{icon}</span>
+      </div>
+      {ok && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setOk(false)}
+          className={`eq-img absolute inset-0 h-full w-full object-cover ${active ? 'eq-img-active' : ''}`}
+        />
+      )}
+    </>
+  )
+}
+
+function EquipmentShowcase() {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [ref, seen] = useInView<HTMLElement>()
+
+  // Auto-advance every 6s (pauses on hover/touch; off for reduced-motion users)
+  useEffect(() => {
+    if (paused || !seen) return
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setActive((a) => (a + 1) % equipment.length), 6000)
+    return () => clearTimeout(t)
+  }, [active, paused, seen])
+
+  const item = equipment[active]
+
+  return (
+    <section
+      ref={ref}
+      data-in={seen}
+      aria-label="Medical equipment and facilities"
+      className="eq-section relative overflow-hidden py-24 text-white"
+      style={{ background: 'linear-gradient(160deg, #0A1628 0%, #0B2A45 55%, #0C4A66 100%)' }}
+    >
+      <style>{`
+        @keyframes eqEcg { 0% { stroke-dashoffset: 1 } 60% { stroke-dashoffset: 0 } 100% { stroke-dashoffset: -1 } }
+        @keyframes eqProgress { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+        @keyframes eqFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+        @keyframes eqPulse { 0%,100% { opacity: .35; transform: scale(1) } 50% { opacity: 1; transform: scale(1.35) } }
+        @keyframes eqIn { from { opacity: 0; transform: translateY(22px) } to { opacity: 1; transform: none } }
+        @keyframes eqChip { from { opacity: 0; transform: translateX(-14px) } to { opacity: 1; transform: none } }
+        .eq-ecg { stroke-dasharray: 1; animation: eqEcg 5s linear infinite }
+        .eq-rise { opacity: 0 }
+        .eq-section[data-in="true"] .eq-rise { animation: eqIn .8s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s) }
+        .eq-img { opacity: 0; transform: scale(1.08); transition: opacity .9s ease, transform 6s cubic-bezier(.22,1,.36,1) }
+        .eq-img-active { opacity: 1; transform: scale(1) }
+        .eq-bar { transform-origin: left; animation: eqProgress 6s linear both }
+        .eq-chip { animation: eqChip .5s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s) }
+        .eq-text { animation: eqIn .7s cubic-bezier(.22,1,.36,1) both }
+        @media (prefers-reduced-motion: reduce) {
+          .eq-ecg, .eq-bar, .eq-chip, .eq-text, .eq-float, .eq-dot { animation: none !important }
+          .eq-ecg { stroke-dashoffset: 0 }
+          .eq-section .eq-rise { opacity: 1; animation: none !important }
+          .eq-img { transition: none }
+        }
+      `}</style>
+
+      {/* Decorative background: soft glows + looping ECG line */}
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#2fd8a5]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#7FD8F0]/10 blur-3xl" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1200 120"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 top-24 h-24 w-full opacity-25"
+      >
+        <path
+          pathLength={1}
+          className="eq-ecg"
+          fill="none"
+          stroke="#2fd8a5"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M0 60 H280 L310 60 L330 20 L355 105 L380 5 L405 60 H560 L580 48 L600 60 H760 L790 60 L810 20 L835 105 L860 5 L885 60 H1200"
+        />
+      </svg>
+
+      <div className="relative mx-auto max-w-7xl px-4">
+        {/* Heading */}
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <span
+            className="eq-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#7FD8F0] backdrop-blur-sm"
+            style={{ '--d': '0s' } as React.CSSProperties}
+          >
+            <span className="eq-dot h-1.5 w-1.5 rounded-full bg-[#2fd8a5]" style={{ animation: 'eqPulse 1.6s ease-in-out infinite' }} />
+            Advanced Medical Technology
+          </span>
+          <h2
+            className="eq-rise mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]"
+            style={{ '--d': '.12s' } as React.CSSProperties}
+          >
+            Equipped for <span className="text-[#2fd8a5]">Every Emergency</span>
+          </h2>
+          <p
+            className="eq-rise mt-4 text-[15px] leading-relaxed text-white/65 sm:text-base"
+            style={{ '--d': '.24s' } as React.CSSProperties}
+          >
+            From life-support to continuous monitoring and surgery, our hospital is equipped with
+            essential medical technology so patients receive timely, reliable care.
+          </p>
+        </div>
+
+        <div
+          className="eq-rise grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr] lg:gap-8"
+          style={{ '--d': '.36s' } as React.CSSProperties}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+        >
+          {/* Selector: horizontal chips on mobile, vertical list on desktop */}
+          <div
+            role="tablist"
+            aria-label="Medical equipment"
+            className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-2 lg:overflow-visible lg:px-0 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {equipment.map((e, i) => {
+              const on = i === active
+              return (
+                <button
+                  key={e.name}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setActive(i)}
+                  className={`group relative flex shrink-0 snap-start items-center gap-3 overflow-hidden rounded-2xl border px-4 py-3 text-left transition-all duration-300 lg:w-full lg:py-3.5 ${
+                    on
+                      ? 'border-[#2fd8a5]/50 bg-white/[0.12] shadow-lg shadow-black/20'
+                      : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                  }`}
+                >
+                  <span
+                    className={`absolute inset-y-0 left-0 w-1 bg-[#2fd8a5] transition-transform duration-300 ${
+                      on ? 'scale-y-100' : 'scale-y-0'
+                    }`}
+                  />
+                  <span
+                    className={`text-sm font-extrabold tabular-nums transition-colors ${
+                      on ? 'text-[#2fd8a5]' : 'text-white/35 group-hover:text-white/60'
+                    }`}
+                  >
+                    {e.n}
+                  </span>
+                  <span className="whitespace-nowrap text-[14px] font-semibold leading-snug lg:whitespace-normal">
+                    {e.name}
+                  </span>
+                  <span
+                    className={`ml-auto hidden text-lg transition-all duration-300 lg:block ${
+                      on ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
+                    }`}
+                  >
+                    →
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Showcase panel */}
+          <div className="relative min-h-[620px] overflow-hidden rounded-3xl border border-white/15 bg-[#0A1628] shadow-2xl shadow-black/40 sm:min-h-[500px]">
+            {equipment.map((e, i) => (
+              <div key={e.name} aria-hidden={i !== active} className="absolute inset-0">
+                <EquipImage src={e.img} alt={e.name} icon={e.icon} active={i === active} />
+              </div>
+            ))}
+
+            {/* Readability gradient */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1628] via-[#0A1628]/55 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0A1628]/60 via-transparent to-transparent" />
+
+            {/* Big watermark number */}
+            <span
+              key={`n-${active}`}
+              className="eq-text pointer-events-none absolute right-6 top-2 select-none text-[7rem] font-black leading-none text-white/10 sm:text-[9rem]"
+            >
+              {item.n}
+            </span>
+
+            {/* Floating tag */}
+            <span
+              key={`t-${active}`}
+              className="eq-text absolute left-6 top-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2fd8a5]" />
+              {item.tag}
+            </span>
+
+            {/* Text */}
+            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-9">
+              <div key={`c-${active}`} className="eq-text max-w-2xl">
+                <h3 className="text-2xl font-extrabold leading-tight sm:text-4xl">{item.name}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-white/80 sm:text-base">{item.desc}</p>
+
+                {item.vitals && (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {item.vitals.map((v, k) => (
+                      <li
+                        key={v}
+                        className="eq-chip inline-flex items-center gap-2 rounded-full border border-[#2fd8a5]/30 bg-[#2fd8a5]/10 px-3.5 py-1.5 text-[13px] font-semibold text-[#9CF0D6] backdrop-blur-sm"
+                        style={{ '--d': `${0.15 + k * 0.09}s` } as React.CSSProperties}
+                      >
+                        <span className="eq-dot h-1.5 w-1.5 rounded-full bg-[#2fd8a5]" style={{ animation: 'eqPulse 1.4s ease-in-out infinite' }} />
+                        {v}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Progress */}
+              <div className="mt-6 flex items-center gap-4">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+                  <div
+                    key={`p-${active}-${paused}`}
+                    className="eq-bar h-full rounded-full bg-gradient-to-r from-[#2fd8a5] to-[#7FD8F0]"
+                    style={{ animationPlayState: paused ? 'paused' : 'running' }}
+                  />
+                </div>
+                <span className="text-xs font-semibold tabular-nums text-white/60">
+                  {item.n} / {String(equipment.length).padStart(2, '0')}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────────
+
+function Hero() {
+  return (
+    <section className="relative isolate flex min-h-screen items-center overflow-hidden bg-[#141f2e] text-white">
+      <style>{`
+        @keyframes heroUp { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+        @keyframes heroZoom { from { transform: scale(1.06) } to { transform: scale(1) } }
+        .hero-up { animation: heroUp .8s cubic-bezier(.22,1,.36,1) both }
+        .hero-zoom { animation: heroZoom 14s cubic-bezier(.22,1,.36,1) both }
+        @media (prefers-reduced-motion: reduce) { .hero-up, .hero-zoom { animation: none } }
+      `}</style>
+
+      {/* Background photo — building stays on the right */}
+      <img
+        src={HERO_IMG}
+        alt="Patil Multispeciality Hospital building, Latur"
+        className="hero-zoom absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center] md:object-center"
+      />
+
+      {/* Dusk grading: dark behind the text (left), clear on the right */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#141f2e]/75 via-[#141f2e]/45 to-[#141f2e]/80 md:hidden" />
+      <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#141f2e]/90 via-[#141f2e]/45 via-55% to-transparent md:block" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/40 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#141f2e]/70 to-transparent" />
+
+      <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:pb-40 lg:pt-24">
+        <div className="max-w-2xl">
+          {/* Badge */}
+          <div
+            className="hero-up inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm"
+            style={{ animationDelay: '.15s' }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2fd8a5]" />
+            Accredited Centre of Excellence
+          </div>
+
+          {/* Headline */}
+          <h1
+            className={`${serif.className} hero-up mt-7 text-[2.6rem] font-bold leading-[1.12] tracking-tight [text-shadow:0_2px_30px_rgba(10,20,35,0.45)] sm:text-6xl lg:text-[4.25rem]`}
+            style={{ animationDelay: '.3s' }}
+          >
+            <span className="block">Advanced Care.</span>
+            <span className="block">
+              Compassionate <span className="text-[#2fd8a5]">Healing.</span>
+            </span>
+          </h1>
+
+          <p
+            className="hero-up mt-7 max-w-xl text-lg leading-relaxed text-white/85 [text-shadow:0_1px_14px_rgba(10,20,35,0.5)] sm:text-xl"
+            style={{ animationDelay: '.45s' }}
+          >
+            Multi-speciality healthcare with experienced doctors, advanced
+            technology and a patient-first approach, all under one roof in Latur.
+          </p>
+
+          {/* Buttons */}
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <Link
+              href="/contact"
+              style={{ animationDelay: '.6s' }}
+              className="hero-up inline-flex min-h-16 items-center justify-center gap-3 rounded-xl bg-white px-8 text-lg font-bold text-[#0A1628] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-gray-50"
+            >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Book Appointment
+            </Link>
+            <Link
+              href="/departments"
+              style={{ animationDelay: '.72s' }}
+              className="hero-up inline-flex min-h-16 items-center justify-center gap-3 rounded-xl border border-white/70 px-8 text-lg font-semibold text-white transition-colors duration-300 hover:bg-white hover:text-[#0A1628]"
+            >
+              Explore Departments
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+              </svg>
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // ── PAGE ─────────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
   return (
     <>
-      {/* ════════════════════════════════════════════════════════
-          HERO — reduced text sizes + redesigned right card
-          ════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden text-white min-h-screen flex items-center">
-
-        {/* Background video */}
-        <video
-  autoPlay
-  muted
-  loop
-  playsInline
-  preload="auto"
-  className="absolute top-0 left-0 w-full h-full object-cover object-center z-0"
->
-  <source src="/video/Patil-video.mp4" type="video/mp4" />
-</video>
-
-        {/* Overlay */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-br from-black/65 via-black/45 to-black/25" />
-
-        {/* Content */}
-        <div className="relative z-20 max-w-7xl mx-auto px-4 w-full py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-
-            {/* ── LEFT: Text block ── */}
-            <div className="flex flex-col">
-
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 self-start bg-white/15 backdrop-blur-sm border border-white/20 text-white/90 text-[10px] font-semibold tracking-[0.16em] uppercase px-3.5 py-1.5 rounded-full mb-5">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                Accredited Centre of Excellence
-              </div>
-
-              {/* Main headline — reduced from text-4xl/5xl/6xl */}
-              <h1 className="text-[34px] md:text-[46px] lg:text-[54px] font-extrabold leading-[1.1] tracking-tight mb-5">
-                Healing With{' '}
-                <span className="text-[#7FD8F0]">Science.</span>
-                <br />
-                Caring With{' '}
-                <span className="text-emerald-400">Heart.</span>
-              </h1>
-
-              {/* Description — reduced from text-base/lg */}
-              <p className="text-[15px] md:text-[16px] text-white/75 leading-relaxed mb-8 max-w-lg">
-                At Patil Hospital, 150+ specialists combine cutting-edge technology
-                with genuine compassion — so every patient receives care that goes
-                beyond medicine.
-              </p>
-
-              {/* CTA buttons — reduced padding */}
-              <div className="flex flex-wrap gap-3 mb-10">
-                <Link
-                  href="/contact"
-                  className="bg-white hover:bg-gray-50 text-[#0A1628] px-8 py-4 rounded-xl font-bold text-[15px] transition-colors inline-flex items-center gap-2 shadow-sm"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  Book Appointment
-                </Link>
-                <Link
-                  href="/about"
-                  className="border border-white/40 bg-white/10 hover:bg-white/15 text-white px-8 py-4 rounded-xl font-bold text-[15px] transition-colors inline-flex items-center gap-2"
-                >
-                  Learn More
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-</div>
-
-            {/* ── RIGHT: Redesigned professional info card ── */}
-            <div className="hidden lg:block">
-              <div className="relative">
-
-                {/* Main card */}
-                <div className="bg-white/[0.08] backdrop-blur-xl border border-white/20 rounded-3xl p-7 shadow-2xl max-w-lg ml-auto">
-
-                  {/* Card header */}
-                  {/* Card header */}
-<div className="flex items-center gap-2 mb-5 pb-4 border-b border-white/10">
-
-  {/* Hospital Icon */}
-  <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center text-lg flex-shrink-0">
-    🏥
-  </div>
-
-  {/* Title */}
-  <div>
-    <p className="font-bold text-white text-[16px] leading-tight">
-      24/7 Emergency Care
-    </p>
-    <p className="text-white/60 text-[12px] mt-0.5">
-      Always here when you need us
-    </p>
-  </div>
-
-  {/* Live Badge */}
-  <div className="ml-auto flex items-center gap-1 bg-emerald-500/20 border border-emerald-400/30 rounded-full px-2 py-0.5">
-    <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-    <span className="text-emerald-400 text-[9px] font-bold uppercase">
-      Live
-    </span>
-  </div>
-
-</div>
-
-                  {/* Live stats */}
-                  <div className="space-y-2.5 mb-6">
-                    {[
-                      { label: 'Emergency Response', value: '< 5 min', dot: 'bg-emerald-400', valueBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/20' },
-                      { label: 'ICU Bed Availability', value: '94%', dot: 'bg-[#7FD8F0]', valueBg: 'bg-[#7FD8F0]/10 text-[#7FD8F0] border-[#7FD8F0]/20' },
-                      { label: 'Surgeries This Month', value: '420+', dot: 'bg-amber-400', valueBg: 'bg-amber-400/15 text-amber-300 border-amber-400/20' },
-                    ].map((item) => (
-                      <div key={item.label} className="flex items-center justify-between bg-white/[0.06] border border-white/10 rounded-xl px-5 py-3.5">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
-                          <span className="text-white/75 text-[14px]">{item.label}</span>
-                        </div>
-                        <span className={`text-[5px] font-bold px-2.5 py-0.5 rounded-full border ${item.valueBg}`}>
-                          {item.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Quick-access tiles */}
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { icon: '🩺', label: 'OPD Consult', sub: 'Mon – Sat' },
-                      { icon: '🔬', label: 'Diagnostics', sub: '24 / 7' },
-                    ].map((tile) => (
-                      <div key={tile.label} className="bg-white/[0.06] border border-white/10 rounded-2xl p-4 text-center hover:bg-white/10 transition-colors cursor-pointer">
-                        <div className="text-2xl mb-2">{tile.icon}</div>
-                        <p className="text-white text-[12px] font-semibold leading-tight">{tile.label}</p>
-                        <p className="text-white/45 text-[10px] mt-0.5">{tile.sub}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* ── Redesigned NABH badge (top-right, attached to card) ── */}
-                <div className="absolute -top-4 -right-4 flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-emerald-400 text-white text-[11px] font-bold px-4 py-2.5 rounded-2xl shadow-lg shadow-emerald-500/30 border border-emerald-300/40">
-                  {/* Shield icon */}
-                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <div>
-                    <div className="leading-none">NABH Accredited</div>
-                    <div className="text-emerald-100/70 text-[9px] font-medium mt-0.5 tracking-wide">Certified Quality Care</div>
-                  </div>
-                </div>
-
-                {/* ── Floating patient count badge (bottom-left) ── */}
-                <div className="absolute -bottom-4 -left-4 flex items-center gap-2.5 bg-[#0A1628] border border-white/10 text-white px-4 py-2.5 rounded-2xl shadow-xl">
-                  <div className="w-8 h-8 rounded-xl bg-[#0891B2]/20 flex items-center justify-center text-base">👥</div>
-                  <div>
-                    <div className="text-[13px] font-extrabold text-[#7FD8F0] leading-none">50,000+</div>
-                    <div className="text-white/50 text-[9px] font-medium mt-0.5">Patients Treated</div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       {/* ── SERVICES ── */}
       <section className="py-24 bg-[#F8FAFC]" aria-label="Our Medical Specialties">
@@ -439,6 +695,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── MEDICAL EQUIPMENT ── */}
+      <EquipmentShowcase />
 
       {/* ── DOCTORS SPOTLIGHT ── */}
       <DoctorsSpotlight />

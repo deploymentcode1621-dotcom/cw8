@@ -84,7 +84,7 @@ export default function Footer() {
             <div>
               <div className="flex items-center gap-4 mb-6">
                 <Image
-                  src="/images/Hospital-logo.png"
+                  src="/images/Logo.jpeg"
                   alt="Patil Hospital Logo"
                   width={60}
                   height={60}

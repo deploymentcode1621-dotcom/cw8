@@ -18,7 +18,7 @@ const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
   { name: 'Services', href: '/services/cardiology', hasDropdown: true },
-  {name: ' Gallery', href:'/gallerys'},
+  { name: 'Gallery', href: '/gallerys' },
   { name: 'Doctors', href: '/doctors' },
   { name: 'Facilities', href: '/facilities' },
   { name: 'Contact', href: '/contact' },
@@ -27,117 +27,142 @@ const navLinks = [
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-  // Separate state so the desktop hover dropdown and the mobile accordion never interfere
   const [isServicesOpen, setIsServicesOpen] = useState(false)
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false)
+
   const servicesRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
   const isHeroPage = pathname === '/'
   const isServicesActive = pathname.startsWith('/services')
 
-  // Scroll state
+  // Transparent navbar only on the home hero, before scrolling
+  const isTransparent = isHeroPage && !isScrolled && !isMobileOpen
+
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 60)
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 60)
+    }
+
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
+
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Close everything when the route changes
   useEffect(() => {
     setIsServicesOpen(false)
     setIsMobileOpen(false)
     setIsMobileServicesOpen(false)
   }, [pathname])
 
-  // Close the desktop dropdown on outside click / touch and on Escape
   useEffect(() => {
     if (!isServicesOpen) return
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      if (servicesRef.current && !servicesRef.current.contains(e.target as Node)) {
+
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      if (
+        servicesRef.current &&
+        !servicesRef.current.contains(event.target as Node)
+      ) {
         setIsServicesOpen(false)
       }
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsServicesOpen(false)
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsServicesOpen(false)
+      }
     }
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('touchstart', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
+
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('touchstart', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+
     return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('touchstart', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('touchstart', handleOutsideClick)
+      document.removeEventListener('keydown', handleEscape)
     }
   }, [isServicesOpen])
 
-  // Transparent only on the home hero, and never while the mobile menu is open
-  const isTransparent = isHeroPage && !isScrolled && !isMobileOpen
-
   return (
     <>
-      <style>{`
-        @keyframes navDropIn {
-          from { opacity: 0; transform: translateY(-6px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .nav-dropdown-in { animation: navDropIn 0.18s ease-out both; }
-        @media (prefers-reduced-motion: reduce) {
-          .nav-dropdown-in { animation: none; }
-        }
-      `}</style>
+      {/* SVG filter: white background -> transparent, logo pixels -> white.
+          Only used while the navbar is transparent over the hero. */}
+      <svg
+        width="0"
+        height="0"
+        className="absolute"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter
+            id="logo-transparent"
+            colorInterpolationFilters="sRGB"
+          >
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 1
+                      0 0 0 0 1
+                      0 0 0 0 1
+                      -0.38 -1.29 -0.13 0 1.8"
+            />
+          </filter>
+        </defs>
+      </svg>
 
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isTransparent ? 'bg-transparent' : 'bg-white/95 backdrop-blur-md shadow-lg'
+        className={`fixed inset-x-0 top-0 z-[9999] w-full transition-all duration-300 ${
+          isTransparent
+            ? 'border-b border-transparent bg-transparent'
+            : 'border-b border-gray-200 bg-white/95 shadow-lg backdrop-blur-xl'
         }`}
       >
-        {!isTransparent && (
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-gray-100" />
-        )}
+        {/* Soft dark fade behind the links so they stay readable over the photo */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black/60 via-black/25 to-transparent transition-opacity duration-300 ${
+            isTransparent ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
 
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16 md:h-20">
-
-            {/* ── Logo ── */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div
-                className={`w-12 h-12 overflow-hidden rounded-xl group-hover:scale-105 transition-all duration-300 ${
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div
+            className={`flex items-center justify-between transition-all duration-300 ${
+              isTransparent ? 'h-20 md:h-24' : 'h-[72px] md:h-20'
+            }`}
+          >
+            {/* LOGO
+                - On hero: white-background removed + logo turned white (no box)
+                - After scroll: original colours on the white navbar */}
+            <Link
+              href="/"
+              aria-label="Patil Hospital Home"
+              className="mr-4 inline-flex shrink-0 items-center lg:mr-8"
+            >
+              <Image
+                src="/images/Logo.jpeg"
+                alt="Patil Multispeciality Hospital"
+                width={640}
+                height={534}
+                priority
+                style={
                   isTransparent
-                    ? 'bg-white/10 backdrop-blur-md border border-white/25 ring-1 ring-white/10 shadow-lg shadow-black/10'
-                    : 'bg-white border border-gray-200 shadow-sm'
+                    ? {
+                        filter:
+                          'url(#logo-white-transparent) drop-shadow(0 2px 12px rgba(0,0,0,0.65))',
+                      }
+                    : undefined
+                }
+                className={`w-auto object-contain transition-all duration-300 ${
+                  isTransparent ? 'h-14 md:h-[4.75rem]' : 'h-12 md:h-16'
                 }`}
-              >
-                <Image
-                  src="/images/Hospital-logo.png"
-                  alt="Patil Hospital Logo"
-                  width={48}
-                  height={48}
-                  className="w-full h-full object-contain"
-                  priority
-                />
-              </div>
-              <div>
-                <span
-                  className={`font-display font-bold text-lg leading-tight block transition-colors duration-300 ${
-                    isTransparent ? 'text-white' : 'text-navy'
-                  }`}
-                >
-                  Patil Hospital
-                </span>
-                <span
-                  className={`text-xs tracking-wide transition-colors duration-300 ${
-                    isTransparent ? 'text-white/60' : 'text-gray-400'
-                  }`}
-                >
-                  HOSPITAL & MEDICAL CENTER
-                </span>
-              </div>
+              />
             </Link>
 
-            {/* ── Desktop nav links ── */}
-            <div className="hidden lg:flex items-center gap-1">
+            {/* DESKTOP NAVIGATION */}
+            <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">
               {navLinks.map((link) =>
                 link.hasDropdown ? (
                   <div
@@ -151,48 +176,53 @@ export default function Navbar() {
                       type="button"
                       aria-haspopup="true"
                       aria-expanded={isServicesOpen}
-                      onClick={() => setIsServicesOpen((o) => !o)}
-                      className={`px-4 py-2 text-sm font-medium flex items-center gap-1 rounded-lg transition-all duration-200 ${
+                      onClick={() =>
+                        setIsServicesOpen((previous) => !previous)
+                      }
+                      className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
                         isTransparent
-                          ? isServicesActive || isServicesOpen
-                            ? 'text-white bg-white/20'
-                            : 'text-white/90 hover:text-white hover:bg-white/15'
-                          : isServicesActive || isServicesOpen
-                          ? 'text-primary-600 bg-primary-50'
-                          : 'text-gray-700 hover:bg-gray-50'
+                          ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
+                          : isServicesActive
+                            ? 'bg-primary-50 text-primary-700'
+                            : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
                       Services
+
                       <svg
-                        className={`w-4 h-4 transition-transform duration-200 ${isServicesOpen ? 'rotate-180' : ''}`}
+                        className={`h-4 w-4 transition-transform ${
+                          isServicesOpen ? 'rotate-180' : ''
+                        }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                       >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
 
                     {isServicesOpen && (
-                      // pt-2 (padding, not margin) keeps the hover area continuous
-                      // between the button and the panel so the menu doesn't close
-                      // while the mouse travels down to it.
-                      <div className="absolute top-full left-0 pt-2 w-60 z-50 nav-dropdown-in">
-                        <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-2">
-                          {services.map((s) => (
+                      <div className="absolute left-0 top-full z-[10000] w-60 pt-2">
+                        <div className="rounded-2xl border border-gray-100 bg-white p-2 shadow-2xl">
+                          {services.map((service) => (
                             <Link
-                              key={s.href}
-                              href={s.href}
+                              key={service.href}
+                              href={service.href}
                               onClick={() => setIsServicesOpen(false)}
-                              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                                pathname === s.href
+                              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                                pathname === service.href
                                   ? 'bg-primary-50 text-primary-700'
                                   : 'text-gray-700 hover:bg-gray-50'
                               }`}
                             >
-                              <span className="text-base">{s.icon}</span>
-                              {s.name}
+                              <span>{service.icon}</span>
+                              {service.name}
                             </Link>
                           ))}
                         </div>
@@ -203,14 +233,12 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
                       isTransparent
-                        ? pathname === link.href
-                          ? 'text-white bg-white/20'
-                          : 'text-white/90 hover:text-white hover:bg-white/15'
+                        ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
                         : pathname === link.href
-                        ? 'text-primary-600 bg-primary-50'
-                        : 'text-gray-700 hover:bg-gray-50'
+                          ? 'bg-primary-50 text-primary-700'
+                          : 'text-gray-700 hover:bg-gray-100'
                     }`}
                   >
                     {link.name}
@@ -219,47 +247,63 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ── CTA buttons ── */}
-            <div className="hidden lg:flex items-center gap-3">
-              {isTransparent ? (
-                <Link
-                  href="/contact"
-                  className="text-sm font-semibold px-5 py-2.5 rounded-xl bg-white text-primary-800 hover:bg-white/90 transition-all duration-200 shadow-md"
-                >
-                  Book Appointment
-                </Link>
-              ) : (
-                <Link href="/contact" className="btn-primary text-sm py-2.5 px-5">
-                  Book Appointment
-                </Link>
-              )}
+            {/* DESKTOP CTA */}
+            <div className="ml-4 hidden shrink-0 lg:block">
+              <Link
+                href="/contact"
+                className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition-all ${
+                  isTransparent
+                    ? 'bg-white text-[#123B3B] shadow-lg hover:bg-gray-100'
+                    : 'btn-primary'
+                }`}
+              >
+                Book Appointment
+              </Link>
             </div>
 
-            {/* ── Mobile hamburger ── */}
+            {/* MOBILE HAMBURGER */}
             <button
               type="button"
               aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileOpen}
-              onClick={() => setIsMobileOpen((o) => !o)}
-              className={`lg:hidden p-2 rounded-xl transition-colors ${
-                isTransparent ? 'hover:bg-white/15 text-white' : 'hover:bg-gray-100 text-gray-700'
+              onClick={() => setIsMobileOpen((previous) => !previous)}
+              className={`rounded-xl p-2.5 transition-colors lg:hidden ${
+                isTransparent
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-gray-800 hover:bg-gray-100'
               }`}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                className="h-7 w-7"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 {isMobileOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
                 )}
               </svg>
             </button>
           </div>
         </div>
 
-        {/* ── Mobile menu ── */}
+        {/* MOBILE MENU */}
         {isMobileOpen && (
-          <div className="lg:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-4 max-h-[calc(100vh-4rem)] overflow-y-auto">
-            <div className="space-y-1">
+          <div className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-gray-100 bg-white px-4 pb-6 pt-4 shadow-2xl lg:hidden">
+            <div className="mx-auto max-w-7xl space-y-1">
               {navLinks.map((link) => (
                 <div key={link.name}>
                   {link.hasDropdown ? (
@@ -267,38 +311,50 @@ export default function Navbar() {
                       <button
                         type="button"
                         aria-expanded={isMobileServicesOpen}
-                        onClick={() => setIsMobileServicesOpen((o) => !o)}
-                        className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                        onClick={() =>
+                          setIsMobileServicesOpen((previous) => !previous)
+                        }
+                        className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold ${
                           isServicesActive
                             ? 'bg-primary-50 text-primary-700'
                             : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
                         Services
+
                         <svg
-                          className={`w-4 h-4 transition-transform ${isMobileServicesOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform ${
+                            isMobileServicesOpen ? 'rotate-180' : ''
+                          }`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
                           aria-hidden="true"
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
                         </svg>
                       </button>
+
                       {isMobileServicesOpen && (
-                        <div className="pl-4 mt-1 space-y-1">
-                          {services.map((s) => (
+                        <div className="mt-1 space-y-1 pl-4">
+                          {services.map((service) => (
                             <Link
-                              key={s.href}
-                              href={s.href}
+                              key={service.href}
+                              href={service.href}
                               onClick={() => setIsMobileOpen(false)}
-                              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-colors ${
-                                pathname === s.href
+                              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm ${
+                                pathname === service.href
                                   ? 'bg-primary-50 text-primary-700'
-                                  : 'text-gray-600 hover:bg-primary-50 hover:text-primary-700'
+                                  : 'text-gray-600 hover:bg-gray-50'
                               }`}
                             >
-                              <span>{s.icon}</span> {s.name}
+                              <span>{service.icon}</span>
+                              {service.name}
                             </Link>
                           ))}
                         </div>
@@ -308,7 +364,7 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       onClick={() => setIsMobileOpen(false)}
-                      className={`block px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                      className={`block rounded-xl px-4 py-3 text-sm font-semibold ${
                         pathname === link.href
                           ? 'bg-primary-50 text-primary-700'
                           : 'text-gray-700 hover:bg-gray-50'
@@ -319,21 +375,20 @@ export default function Navbar() {
                   )}
                 </div>
               ))}
-              <div className="pt-3 flex flex-col gap-2">
+
+              <div className="flex flex-col gap-3 pt-4">
                 <a
                   href="tel:+918001234567"
-                  className="flex items-center justify-center gap-2 w-full text-sm font-semibold px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white transition-colors"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700"
                 >
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-                  </span>
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                   Emergency Call
                 </a>
+
                 <Link
                   href="/contact"
                   onClick={() => setIsMobileOpen(false)}
-                  className="btn-primary w-full justify-center text-sm"
+                  className="btn-primary flex w-full justify-center rounded-xl px-5 py-3 text-sm font-bold"
                 >
                   Book Appointment
                 </Link>
@@ -343,8 +398,8 @@ export default function Navbar() {
         )}
       </nav>
 
-      {/* Spacer for non-hero pages only */}
-      {!isHeroPage && <div className="h-16 md:h-20" />}
+      {/* PAGE SPACER */}
+      {!isHeroPage && <div className="h-[72px] md:h-20" />}
     </>
   )
 }
