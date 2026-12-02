@@ -17,7 +17,7 @@ const services = [
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
-  { name: 'Services', href: '/services/cardiology', hasDropdown: true },
+  { name: 'Services', href: '/services', hasDropdown: true },
   { name: 'Gallery', href: '/gallerys' },
   { name: 'Doctors', href: '/doctors' },
   { name: 'Facilities', href: '/facilities' },
@@ -34,7 +34,7 @@ export default function Navbar() {
   const pathname = usePathname()
 
   const isHeroPage = pathname === '/'
-  const isServicesActive = pathname.startsWith('/services')
+  const isServicesActive = pathname === '/services' || pathname.startsWith('/services/')
 
   // Transparent navbar only on the home hero, before scrolling
   const isTransparent = isHeroPage && !isScrolled && !isMobileOpen
@@ -151,7 +151,7 @@ export default function Navbar() {
                   isTransparent
                     ? {
                         filter:
-                          'url(#logo-white-transparent) drop-shadow(0 2px 12px rgba(0,0,0,0.65))',
+                          'url(#logo-transparent) drop-shadow(0 2px 12px rgba(0,0,0,0.65))',
                       }
                     : undefined
                 }
@@ -172,40 +172,52 @@ export default function Navbar() {
                     onMouseEnter={() => setIsServicesOpen(true)}
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
-                    <button
-                      type="button"
-                      aria-haspopup="true"
-                      aria-expanded={isServicesOpen}
-                      onClick={() =>
-                        setIsServicesOpen((previous) => !previous)
-                      }
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
-                        isTransparent
-                          ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
-                          : isServicesActive
-                            ? 'bg-primary-50 text-primary-700'
-                            : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      Services
-
-                      <svg
-                        className={`h-4 w-4 transition-transform ${
-                          isServicesOpen ? 'rotate-180' : ''
+                    <div className="flex items-center gap-1">
+                      <Link
+                        href={link.href}
+                        aria-current={pathname === link.href ? 'page' : undefined}
+                        onClick={() => setIsServicesOpen(false)}
+                        className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                          isTransparent
+                            ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
+                            : isServicesActive
+                              ? 'bg-primary-50 text-primary-700'
+                              : 'text-gray-700 hover:bg-gray-100'
                         }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 9l-7 7-7-7"
-                        />
-                      </svg>
-                    </button>
+                        {link.name}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label="Toggle service departments"
+                        aria-expanded={isServicesOpen}
+                        onClick={() => setIsServicesOpen((previous) => !previous)}
+                        className={`flex h-10 w-9 items-center justify-center rounded-lg transition-colors ${
+                          isTransparent
+                            ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
+                            : isServicesActive
+                              ? 'bg-primary-50 text-primary-700'
+                              : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        <svg
+                          className={`h-4 w-4 transition-transform ${
+                            isServicesOpen ? 'rotate-180' : ''
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
 
                     {isServicesOpen && (
                       <div className="absolute left-0 top-full z-[10000] w-60 pt-2">
@@ -308,37 +320,51 @@ export default function Navbar() {
                 <div key={link.name}>
                   {link.hasDropdown ? (
                     <>
-                      <button
-                        type="button"
-                        aria-expanded={isMobileServicesOpen}
-                        onClick={() =>
-                          setIsMobileServicesOpen((previous) => !previous)
-                        }
-                        className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold ${
-                          isServicesActive
-                            ? 'bg-primary-50 text-primary-700'
-                            : 'text-gray-700 hover:bg-gray-50'
-                        }`}
-                      >
-                        Services
-
-                        <svg
-                          className={`h-4 w-4 transition-transform ${
-                            isMobileServicesOpen ? 'rotate-180' : ''
+                      <div className="flex items-center gap-1">
+                        <Link
+                          href={link.href}
+                          aria-current={pathname === link.href ? 'page' : undefined}
+                          onClick={() => {
+                            setIsMobileOpen(false)
+                            setIsMobileServicesOpen(false)
+                          }}
+                          className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold ${
+                            isServicesActive
+                              ? 'bg-primary-50 text-primary-700'
+                              : 'text-gray-700 hover:bg-gray-50'
                           }`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 9l-7 7-7-7"
-                          />
-                        </svg>
-                      </button>
+                          {link.name}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label="Toggle service departments"
+                          aria-expanded={isMobileServicesOpen}
+                          onClick={() => setIsMobileServicesOpen((previous) => !previous)}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                            isServicesActive
+                              ? 'bg-primary-50 text-primary-700'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <svg
+                            className={`h-4 w-4 transition-transform ${
+                              isMobileServicesOpen ? 'rotate-180' : ''
+                            }`}
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
+                          </svg>
+                        </button>
+                      </div>
 
                       {isMobileServicesOpen && (
                         <div className="mt-1 space-y-1 pl-4">
