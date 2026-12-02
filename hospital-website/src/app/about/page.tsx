@@ -53,9 +53,9 @@ const HOSPITAL = {
   name: 'Patil Multispeciality Hospital',
   city: 'Latur',
   established: 1999,
-  bedsAtStart: 50,
+  bedsAtStart: 1,
   doctorsAtStart: 20,
-  bedsNow: 500,
+  bedsNow: 48,
   opd: { days: 'Monday to Saturday', open: 8, close: 20 }, // 24-hour clock
 }
 
@@ -73,12 +73,12 @@ const details: { label: string; value: string }[] = [
 ]
 
 const milestones = [
-  { year: 1999, title: 'Hospital established', desc: 'Services began with 50 beds and 20 specialist doctors.', tag: '50 beds' },
+  { year: 1999, title: 'Hospital established', desc: 'Services began with 01 beds and 20 specialist doctors.', tag: '48 beds' },
   { year: 2005, title: 'NABH accreditation', desc: 'The hospital received NABH accreditation.', tag: 'Accreditation' },
   { year: 2011, title: 'Oncology department', desc: 'Oncology services started, with PET-CT and radiation therapy facilities.', tag: 'Oncology' },
   { year: 2016, title: 'Robotic-assisted surgery', desc: 'Robotic-assisted surgery became available at the hospital.', tag: 'Surgery' },
   { year: 2020, title: 'Digital health services', desc: 'Tele-consultation and digital health records were introduced.', tag: 'Online care' },
-  { year: 2024, title: 'Capacity expansion', desc: 'Added ICU towers, a trauma centre and a women and child wing, taking capacity to 500 beds.', tag: '500 beds' },
+  { year: 2024, title: 'Capacity expansion', desc: 'Added ICU towers, a trauma centre and a women and child wing, taking capacity to 48 beds.', tag: '48 beds' },
 ]
 
 type IconName = 'heart' | 'brain' | 'bone' | 'child' | 'woman' | 'ribbon' | 'target' | 'eye' | 'leaf' | 'shield' | 'lock' | 'hand' | 'file' | 'steth' | 'flask' | 'calendar' | 'clock' | 'bed'
