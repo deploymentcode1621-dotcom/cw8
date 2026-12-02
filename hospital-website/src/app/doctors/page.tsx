@@ -45,7 +45,7 @@ const departments: Department[] = [
     badgeText: '#0C447C',
     doctors: [
       {
-        name: 'Dr. Aanya Sharma',
+        name: 'Dr. Shyam Patil ',
         title: 'Chief Cardiologist',
         exp: '18 yrs',
         initials: 'AS',
