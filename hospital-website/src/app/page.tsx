@@ -207,7 +207,7 @@ const equipment = [
     n: '01',
     name: 'Ventilator',
     icon: '🫁',
-    src : "/images/Ventilator.jpeg",
+    img: '/images/Ventilator.jpeg',
     desc: 'A life-support machine that provides artificial breathing assistance to patients who are unable to breathe independently.',
     tag: 'Life Support',
   },

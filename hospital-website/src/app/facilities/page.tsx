@@ -84,96 +84,124 @@ const amenities = [
   { icon: '🙏', label: 'Multi-Faith Chapel' },
 ]
 
+/* ── Hero stat icons (inline SVG, white line style) ── */
+const iconClass = 'h-9 w-9 text-white'
+
+const BedIcon = () => (
+  <svg className={iconClass} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 5v14M3 15h18M21 19v-6a3 3 0 0 0-3-3h-7v5" />
+    <circle cx="7" cy="11" r="1.8" />
+  </svg>
+)
+
+const TeamIcon = () => (
+  <svg className={iconClass} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="7" r="3" />
+    <circle cx="5.5" cy="14" r="2.2" />
+    <circle cx="18.5" cy="14" r="2.2" />
+    <path d="M7.5 21v-2.5a4.5 4.5 0 0 1 9 0V21M2 21v-1.5a3.5 3.5 0 0 1 3.5-3.5M22 21v-1.5a3.5 3.5 0 0 0-3.5-3.5" />
+  </svg>
+)
+
+const MonitorIcon = () => (
+  <svg className={iconClass} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+    <path d="M8 20h8M12 16v4M6 10h3l1.5-3 3 6 1.5-3h3" />
+  </svg>
+)
+
+const BuildingIcon = () => (
+  <svg className={iconClass} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20" />
+    <path d="M8 8h2M8 12h2M8 16h2M17 14h1M17 18h1" />
+  </svg>
+)
+
+const heroStats = [
+  { n: '500+', l: 'Beds', Icon: BedIcon },
+  { n: '12', l: 'OT Suites', Icon: TeamIcon },
+  { n: '9', l: 'ICU Units', Icon: MonitorIcon },
+  { n: '1M+', l: 'Sq. Ft Campus', Icon: BuildingIcon },
+]
+
 export default function FacilitiesPage() {
   return (
     <>
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           HERO
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="relative overflow-hidden min-h-[80vh] flex items-center">
-
-        {/* ── Background image ── */}
-        <div className="absolute inset-0">
+      <section className="relative isolate flex min-h-[calc(100vh-72px)] items-center overflow-hidden md:min-h-[calc(100vh-80px)]">
+        {/* Background photo */}
+        <div className="absolute inset-0 -z-10">
           <Image
             src="/images/OT.jpg"
-            alt="Modern hospital facility interior"
+            alt="Patient care ward at Patil Multispeciality Hospital"
             fill
             priority
+            sizes="100vw"
             className="object-cover object-center"
           />
 
-          {/* Minimal directional scrim — only enough to keep left-side text legible */}
+          {/* Left-to-right scrim keeps the text readable, right side stays clear */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(105deg, rgba(10,22,40,0.55) 0%, rgba(10,22,40,0.25) 50%, rgba(10,22,40,0.00) 100%)',
+                'linear-gradient(100deg, rgba(8,24,40,0.88) 0%, rgba(8,24,40,0.62) 38%, rgba(8,24,40,0.18) 70%, rgba(8,24,40,0.05) 100%)',
             }}
           />
+          {/* Bottom fade so the stat cards sit on a darker base */}
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
         </div>
 
-        {/* ── Decorative ambient glows ── */}
-        <div className="absolute -top-32 right-0 w-[500px] h-[500px] rounded-full bg-cyan-400/10 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[350px] h-[350px] rounded-full bg-blue-500/10 blur-[100px] pointer-events-none" />
-
-        {/* ── Content ── */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full py-24">
+        {/* Content */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
           <div className="max-w-3xl">
-
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-5 py-2 mb-8">
-              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-              <span className="text-xs font-semibold tracking-[0.18em] uppercase text-white/90">
-                World-Class Infrastructure
+            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 backdrop-blur-md">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-white">
+                World-Class Healthcare
               </span>
             </div>
 
             {/* Heading */}
-            <h1 className="font-display text-5xl md:text-6xl xl:text-7xl font-black leading-tight text-white mb-6">
-              Where Technology<br />
-              Meets <span className="text-[#7FD8F0]">Healing</span>
+            <h1 className="font-display text-5xl font-black leading-[1.05] tracking-tight text-white md:text-6xl xl:text-7xl [text-shadow:0_2px_20px_rgba(0,0,0,0.35)]">
+              Advanced Care.
+              <br />
+              <span className="text-[#38BDF8]">Better Living.</span>
             </h1>
 
             {/* Accent divider */}
-            <div className="w-24 h-1 bg-[#F59E0B] rounded-full mb-8" />
+            <div className="mb-6 mt-6 h-1.5 w-32 rounded-full bg-[#F59E0B]" />
+
+            {/* Sub-heading */}
+            <h2 className="mb-3 text-xl font-bold text-white md:text-2xl [text-shadow:0_1px_12px_rgba(0,0,0,0.4)]">
+              Excellence in Every Step of Your Healthcare Journey
+            </h2>
 
             {/* Description */}
-            <p className="text-lg md:text-xl text-white/70 leading-relaxed max-w-2xl mb-12">
-              Our advanced healthcare campus combines cutting-edge technology,
-              specialised critical care units, modern operation theatres and
-              world-class diagnostic facilities — delivering exceptional patient
-              experiences every day.
+            <p className="mb-10 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
+              Experience compassionate medical care supported by modern technology,
+              expert specialists and advanced healthcare facilities. Your health
+              and well-being remain our priority.
             </p>
 
             {/* Stat cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14">
-              {[
-                { n: '500+', l: 'Beds' },
-                { n: '12',   l: 'OT Suites' },
-                { n: '9',    l: 'ICU Units' },
-                { n: '1M+',  l: 'Sq. Ft Campus' },
-              ].map((s) => (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {heroStats.map(({ n, l, Icon }) => (
                 <div
-                  key={s.l}
-                  className="bg-white/10 border border-white/10 backdrop-blur-xl rounded-2xl px-6 py-5"
+                  key={l}
+                  className="group rounded-3xl border border-white/25 bg-white/10 px-5 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:bg-white/20"
                 >
-                  <div className="font-display text-[32px] font-black text-[#F59E0B] leading-none mb-1">
-                    {s.n}
+                  <Icon />
+                  <div className="font-display mt-3 text-[34px] font-black leading-none text-[#F59E0B]">
+                    {n}
                   </div>
-                  <div className="text-white/55 text-sm">{s.l}</div>
+                  <div className="mt-1.5 text-sm font-medium text-white/85">{l}</div>
                 </div>
               ))}
             </div>
-
-            {/* Trust strip */}
-            <div className="flex flex-wrap items-center gap-7 text-white/55 text-sm">
-              {['NABH Accredited', '24×7 Emergency Care', 'Advanced Diagnostics', 'Smart ICU Monitoring'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5">
-                  <span className="text-[#F59E0B] font-bold">✓</span> {t}
-                </span>
-              ))}
-            </div>
-
           </div>
         </div>
       </section>
