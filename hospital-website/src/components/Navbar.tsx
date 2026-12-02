@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
@@ -19,7 +18,7 @@ const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
   { name: 'Services', href: '/services', hasDropdown: true },
-  { name: 'Gallery', href: '/gallerys' },
+  { name: 'Gallery', href: '/gallery' },
   { name: 'Doctors', href: '/doctors' },
   { name: 'Facilities', href: '/facilities' },
   { name: 'Contact', href: '/contact' },
@@ -176,14 +175,14 @@ export default function Navbar() {
                     onMouseEnter={() => setIsServicesOpen(true)}
                     onMouseLeave={() => setIsServicesOpen(false)}
                   >
-                   <div className="flex items-center gap-0">
+                    <div className="flex items-center gap-1">
                       {/* Services page navigation */}
                       <Link
                         href={link.href}
                         aria-current={
                           pathname === link.href ? 'page' : undefined
                         }
-                        className={`rounded-lg pl-3 pr-1 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                        className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
                           isTransparent
                             ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] hover:bg-white/15'
                             : isServicesActive
@@ -203,7 +202,7 @@ export default function Navbar() {
                         onClick={() =>
                           setIsServicesOpen((previous) => !previous)
                         }
-                        className={`flex h-10 w-7 items-center justify-center rounded-lg transition-all duration-200 ${
+                        className={`flex h-10 w-9 items-center justify-center rounded-lg transition-all duration-200 ${
                           isTransparent
                             ? 'text-white hover:bg-white/15'
                             : 'text-gray-700 hover:bg-gray-100'
