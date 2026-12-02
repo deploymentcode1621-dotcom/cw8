@@ -42,300 +42,191 @@ const IconCheck = () => (
     <polyline points="20 6 9 17 4 12"/>
   </svg>
 )
-const IconShield = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-    <path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="m9 12 2 2 4-4"/>
-  </svg>
-)
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', dept: '', date: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
-
-  // hero "request a callback" mini form
-  const [cb, setCb] = useState({ name: '', phone: '', dept: '' })
-  const [cbDone, setCbDone] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitted(true)
   }
 
-  const handleCallback = (e: React.FormEvent) => {
-    e.preventDefault()
-    // TODO: send `cb` to your API / email service here
-    setCbDone(true)
-  }
-
   return (
     <>
-      <style>{`
-        @keyframes hero-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-        .hero-float { animation: hero-float 5s ease-in-out infinite; }
-        .hero-float-delay { animation: hero-float 6s ease-in-out 1.2s infinite; }
-        @media (prefers-reduced-motion: reduce) { .hero-float, .hero-float-delay { animation: none; } }
-      `}</style>
-
       {/* ══════════════════════════════════════════════
-          HERO — light editorial layout with a callback card
+          HERO — warm ivory + deep green (no blue)
           ══════════════════════════════════════════════ */}
-      <section className="relative isolate" style={{ background: 'linear-gradient(180deg,#E8F1FC 0%,#F6F9FD 100%)' }}>
+      <section className="relative overflow-hidden" style={{ background: '#F8F6F1' }}>
+        {/* faint medical-cross pattern, fades out toward the left */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 21v14M21 28h14' stroke='%230F3D33' stroke-width='2' stroke-linecap='round' opacity='0.10'/%3E%3C/svg%3E\")",
+            maskImage: 'linear-gradient(100deg, transparent 20%, black 85%)',
+            WebkitMaskImage: 'linear-gradient(100deg, transparent 20%, black 85%)',
+          }}
+        />
+        {/* soft sage glow behind the card */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-32 h-[560px] w-[560px] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(134,188,160,0.35) 0%, transparent 65%)' }}
+        />
 
-        {/* decorative layer (clipped so the page never scrolls sideways) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          {/* big soft blobs */}
-          <div className="absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(24,95,165,0.20), transparent 65%)' }} />
-          <div className="absolute -bottom-32 -left-32 h-[460px] w-[460px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.16), transparent 65%)' }} />
-          {/* concentric rings */}
-          <div className="absolute right-[6%] top-16 h-[420px] w-[420px] rounded-full border border-[#185FA5]/10" />
-          <div className="absolute right-[10%] top-32 h-[300px] w-[300px] rounded-full border border-[#185FA5]/10" />
-          {/* medical-cross pattern, fades toward the left */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 24v16M24 32h16' stroke='%23185FA5' stroke-width='2' stroke-linecap='round' opacity='0.14'/%3E%3C/svg%3E\")",
-              maskImage: 'linear-gradient(100deg, transparent 35%, black 100%)',
-              WebkitMaskImage: 'linear-gradient(100deg, transparent 35%, black 100%)',
-            }}
-          />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-6 pb-28 pt-14 lg:px-10 lg:pb-36 lg:pt-20">
+        <div className="relative mx-auto max-w-7xl px-6 pt-24 pb-40 lg:px-10 lg:pt-28 lg:pb-48">
           <div className="grid items-center gap-14 lg:grid-cols-12">
 
             {/* LEFT — message */}
-            <div className="lg:col-span-7">
-              <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-slate-500">
-                <Link href="/" className="transition-colors hover:text-[#185FA5]">Home</Link>
+            <div className="lg:col-span-6">
+              <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-stone-500">
+                <Link href="/" className="transition-colors hover:text-[#0F3D33]">Home</Link>
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-[#0A1628]">Contact</span>
+                <span className="font-medium text-[#0F3D33]">Contact</span>
               </nav>
 
-              <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#B8D4F8] bg-white py-2 pl-4 pr-5 shadow-sm">
+              <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-emerald-900/10 bg-white py-2 pl-4 pr-5 shadow-sm">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#185FA5] opacity-50" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#185FA5]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#185FA5]">
-                  Contact Patil Hospital
-                </span>
+                <span className="text-sm font-medium text-[#0F3D33]">Emergency care open 24/7</span>
               </div>
 
-              <h1 className="font-display text-5xl font-black leading-[1.05] tracking-tight text-[#0A1628] sm:text-6xl lg:text-[68px]">
-                Talk to us.
-                <br />
-                We&apos;re{' '}
-                <span className="relative inline-block text-[#185FA5]">
-                  listening.
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 200 12"
-                    preserveAspectRatio="none"
-                    className="absolute -bottom-2 left-0 h-3 w-full"
-                  >
-                    <path
-                      d="M2 8 Q 20 0 40 6 T 80 6 T 120 6 T 160 6 T 198 5"
-                      fill="none"
-                      stroke="#F59E0B"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
+              <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight text-[#0F3D33] sm:text-5xl lg:text-6xl">
+                Let&apos;s get you the right care
               </h1>
 
-              <p className="mt-8 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Have a question, need a specialist, or want to book a check-up? Leave your
-                details and our care team will call you back — or reach us directly using any
-                of the options below.
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+                Whether it&apos;s a routine check-up or a specialist consultation, our team connects you to the right doctor within 2 hours.
               </p>
-
-              <ul className="mt-8 space-y-3">
-                {[
-                  'Doctor callback within 2 hours',
-                  '24/7 emergency & ambulance line',
-                  'NABH accredited care team',
-                ].map((t) => (
-                  <li key={t} className="flex items-center gap-3 text-sm font-medium text-[#0A1628]">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#185FA5] text-white">
-                      <IconCheck />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
 
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <a
                   href="#appointment"
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#0A1628] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-[#162340] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#185FA5] focus-visible:ring-offset-2"
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#0F3D33] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-[#14532D] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F6F1]"
                 >
                   <IconCalendar />
                   Book an appointment
                 </a>
                 <a
-                  href={MAP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-xl border border-[#0A1628]/15 bg-white px-7 py-3.5 text-sm font-semibold text-[#0A1628] transition hover:border-[#185FA5] hover:text-[#185FA5]"
+                  href="tel:+18005550199"
+                  className="inline-flex items-center gap-2.5 rounded-xl border border-red-600/30 bg-white px-7 py-3.5 text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F6F1]"
                 >
-                  <IconPin />
-                  Get directions
+                  <IconPhone />
+                  Emergency: 02382 222222
                 </a>
               </div>
+
+              {/* promise row */}
+              <dl className="mt-12 grid max-w-md grid-cols-3 divide-x divide-emerald-900/10">
+                {[
+                  { stat: '2 hrs', label: 'Response time' },
+                  { stat: '24/7',  label: 'Emergency line' },
+                  { stat: '40+',   label: 'Specialties' },
+                ].map((s, i) => (
+                  <div key={s.label} className={i === 0 ? 'pr-5' : 'px-5'}>
+                    <dt className="text-2xl font-bold text-[#0F3D33]">{s.stat}</dt>
+                    <dd className="mt-0.5 text-xs text-stone-500">{s.label}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            {/* RIGHT — callback card */}
-            <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-
-                {/* floating chips */}
-                <div className="hero-float absolute -right-3 -top-5 z-10 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0A1628] shadow-xl shadow-slate-900/10 ring-1 ring-slate-100">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-                  Emergency 24/7
-                </div>
-                <div className="hero-float-delay absolute -bottom-5 -left-4 z-10 inline-flex items-center gap-2 rounded-full bg-[#185FA5] px-4 py-2 text-xs font-bold text-white shadow-xl shadow-blue-900/25">
-                  <IconShield />
-                  NABH Accredited
-                </div>
-
-                <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_30px_80px_-25px_rgba(10,22,40,0.35)] ring-1 ring-slate-200/70">
-                  {/* coloured top bar */}
-                  <div className="h-2 w-full bg-gradient-to-r from-[#185FA5] via-teal-400 to-[#F59E0B]" />
-
-                  <div className="p-7 sm:p-8">
-                    {cbDone ? (
-                      <div className="py-8 text-center">
-                        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#BBF7D0] bg-[#F0FDF4] text-3xl">✅</div>
-                        <h3 className="font-display text-xl font-bold text-[#0A1628]">We&apos;ll call you soon!</h3>
-                        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
-                          Thanks {cb.name || 'for reaching out'}. Our care team will call you within 2 hours.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => { setCbDone(false); setCb({ name: '', phone: '', dept: '' }) }}
-                          className="mt-6 text-sm font-semibold text-[#185FA5] hover:underline"
-                        >
-                          Send another request
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="mb-6 flex items-start justify-between gap-4">
-                          <div>
-                            <h2 className="font-display text-2xl font-black text-[#0A1628]">Request a callback</h2>
-                            <p className="mt-1 text-sm text-slate-500">Tell us how to reach you. We&apos;ll do the rest.</p>
-                          </div>
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0EEFF] text-[#185FA5]">
-                            <IconPhone />
-                          </span>
-                        </div>
-
-                        <form onSubmit={handleCallback} className="space-y-4">
-                          <input
-                            type="text"
-                            required
-                            value={cb.name}
-                            onChange={(e) => setCb({ ...cb, name: e.target.value })}
-                            placeholder="Your full name"
-                            aria-label="Your full name"
-                            className={inputCls}
-                          />
-                          <input
-                            type="tel"
-                            required
-                            value={cb.phone}
-                            onChange={(e) => setCb({ ...cb, phone: e.target.value })}
-                            placeholder="Phone number"
-                            aria-label="Phone number"
-                            className={inputCls}
-                          />
-                          <select
-                            required
-                            value={cb.dept}
-                            onChange={(e) => setCb({ ...cb, dept: e.target.value })}
-                            aria-label="Department"
-                            className={inputCls + ' bg-slate-50'}
-                          >
-                            <option value="">I need help with…</option>
-                            {departments.map((d) => <option key={d}>{d}</option>)}
-                          </select>
-
-                          <button
-                            type="submit"
-                            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#185FA5] px-6 py-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(24,95,165,0.35)] transition hover:bg-[#124B85]"
-                          >
-                            Call me back
-                            <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
-                          </button>
-                        </form>
-
-                        <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                          <IconClock />
-                          Average callback time: under 2 hours
-                        </p>
-                      </>
-                    )}
+            {/* RIGHT — contact card */}
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_70px_-25px_rgba(15,61,51,0.35)] ring-1 ring-emerald-950/10">
+                {/* card header */}
+                <div className="flex items-center justify-between gap-4 px-7 py-5" style={{ background: '#0F3D33' }}>
+                  <div>
+                    <p className="text-base font-semibold text-white">Visit or call us</p>
+                    <p className="text-xs text-emerald-100/70">We&apos;re easy to reach</p>
                   </div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-emerald-100">
+                    <IconPin />
+                  </span>
+                </div>
+
+                {/* rows */}
+                <div className="divide-y divide-stone-100">
+                  {[
+                    { Icon: IconPin,   label: 'Address',   value: 'on Saibaba Mandir Road, Barshi Rd, opposite ISKCON Temple, Latur, Maharashtra 413512', href: MAP_URL },
+                    { Icon: IconPhone, label: 'Phone',     value: 'Appointments: 02382 222222', href: 'tel:02382222222' },
+                    { Icon: IconMail,  label: 'Email',     value: 'appointments@patilhospital.com', href: 'mailto:appointments@patilhospital.com' },
+                    { Icon: IconClock, label: 'OPD hours', value: 'Mon – Sat, 8 AM – 8 PM · Emergency 24/7' },
+                  ].map(({ Icon, label, value, href }) => (
+                    <div key={label} className="flex items-center gap-4 px-7 py-4">
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                        <Icon />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs text-stone-500">{label}</p>
+                        {href ? (
+                          <a
+                            href={href}
+                            {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                            className="text-sm font-medium text-stone-900 underline-offset-4 transition-colors hover:text-emerald-800 hover:underline"
+                          >
+                            {value}
+                          </a>
+                        ) : (
+                          <p className="text-sm font-medium text-stone-900">{value}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* directions */}
+                <div className="border-t border-stone-100 bg-stone-50 px-7 py-4">
+                  <a
+                    href={MAP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-900/20 bg-white py-3 text-sm font-semibold text-[#0F3D33] transition hover:bg-[#0F3D33] hover:text-white"
+                  >
+                    Get directions
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ══════════════════════════════════════════════
-          CONTACT STRIP — overlaps the hero's bottom edge
-          ══════════════════════════════════════════════ */}
-      <div
-        className="relative z-10 -mt-16 px-6 lg:px-10"
-        style={{ background: 'linear-gradient(180deg, transparent 0, transparent 4rem, #F0F4F8 4rem)' }}
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              Icon: IconPhone, label: 'Appointments', value: '+1 (800) 555-0100', sub: 'Mon – Sat, 8 AM – 8 PM',
-              href: 'tel:+18005550100', iconCls: 'bg-[#E0EEFF] text-[#185FA5]', cardCls: 'bg-white border-slate-100',
-            },
-            {
-              Icon: IconPhone, label: 'Emergency', value: '+1 (800) 555-0199', sub: 'Open 24 hours, every day',
-              href: 'tel:+18005550199', iconCls: 'bg-red-600 text-white', cardCls: 'bg-red-50 border-red-100',
-            },
-            {
-              Icon: IconMail, label: 'Email us', value: 'info@patilhospital.com', sub: 'We reply within a day',
-              href: 'mailto:info@patilhospital.com', iconCls: 'bg-[#DCFCE7] text-[#16A34A]', cardCls: 'bg-white border-slate-100',
-            },
-            {
-              Icon: IconPin, label: 'Visit us', value: '123 Medical Center Drive', sub: 'Healthcare City · Get directions',
-              href: MAP_URL, iconCls: 'bg-[#FEF3C7] text-[#D97706]', cardCls: 'bg-white border-slate-100',
-            },
-          ].map(({ Icon, label, value, sub, href, iconCls, cardCls }) => (
-            <a
-              key={label}
-              href={href}
-              {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={`group flex items-center gap-4 rounded-2xl border p-5 shadow-[0_12px_40px_-12px_rgba(10,22,40,0.25)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_-12px_rgba(10,22,40,0.35)] ${cardCls}`}
-            >
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${iconCls}`}>
-                <Icon />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-medium text-slate-500">{label}</span>
-                <span className="block truncate text-[15px] font-bold text-[#0A1628]">{value}</span>
-                <span className="block truncate text-xs text-slate-400">{sub}</span>
-              </span>
-            </a>
-          ))}
+        {/* curved edge into the next section (#F0F4F8) */}
+        <div className="absolute bottom-0 left-0 w-full leading-none" style={{ marginBottom: '-2px' }}>
+          <svg
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="block w-full"
+            style={{ height: '100px' }}
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M0,120 L0,60 C200,100 380,20 580,45 C780,70 960,115 1140,90 C1280,70 1360,40 1440,55 L1440,120 Z"
+              fill="#F0F4F8"
+            />
+            <path
+              d="M0,60 C200,100 380,20 580,45 C780,70 960,115 1140,90 C1280,70 1360,40 1440,55"
+              fill="none"
+              stroke="#0F3D33"
+              strokeOpacity="0.25"
+              strokeWidth="1.5"
+            />
+          </svg>
         </div>
-      </div>
+      </section>
 
       {/* ══════════════════════════════════════════════
           MAIN CONTENT — form + sidebar
           ══════════════════════════════════════════════ */}
-      <section className="pt-20 pb-24 bg-[#F0F4F8]">
+      <section className="py-24 bg-[#F0F4F8]">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-10">
 
@@ -352,8 +243,8 @@ export default function ContactPage() {
 
               {/* info cards */}
               {[
-                { Icon: IconPin,   title: 'Address',      lines: ['123 Medical Center Drive', 'Healthcare City, HC 45678'], accent: '#EFF6FF', border: '#DBEAFE', icon: '#3B82F6', href: MAP_URL },
-                { Icon: IconPhone, title: 'Phone Numbers', lines: ['Emergency: +1 (800) 555-0199', 'Appointments: +1 (800) 555-0100'], accent: '#FFF7ED', border: '#FED7AA', icon: '#F97316' },
+                { Icon: IconPin,   title: 'Address',      lines: ['on Saibaba Mandir Road, Barshi Rd, opposite ISKCON Temple, Latur, Maharashtra 413512'], accent: '#EFF6FF', border: '#DBEAFE', icon: '#3B82F6', href: MAP_URL },
+                { Icon: IconPhone, title: 'Phone Numbers', lines: ['Emergency: 02382 222222', 'Appointments: 02382 222222'], accent: '#FFF7ED', border: '#FED7AA', icon: '#F97316' },
                 { Icon: IconMail,  title: 'Email',         lines: ['info@patilhospital.com', 'appointments@patilhospital.com'], accent: '#F0FDF4', border: '#BBF7D0', icon: '#16A34A' },
                 { Icon: IconClock, title: 'Hours',         lines: ['Emergency: 24/7', 'OPD: Mon–Sat 8AM–8PM', 'Diagnostics: 24/7'], accent: '#FFF1F2', border: '#FECDD3', icon: '#E11D48' },
               ].map(({ Icon, title, lines, accent, border, icon, href }) => (
@@ -538,7 +429,7 @@ export default function ContactPage() {
       <section className="bg-[#E8EEF6] border-y border-slate-200 h-64 flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3 shadow-sm">📍</div>
-          <p className="text-[#0A1628] font-semibold text-sm">123 Medical Center Drive, Healthcare City</p>
+          <p className="text-[#0A1628] font-semibold text-sm">On Saibaba Mandir Road, Barshi Rd, opposite ISKCON Temple, Latur, Maharashtra 413512</p>
           <a
             href={MAP_URL}
             target="_blank"
