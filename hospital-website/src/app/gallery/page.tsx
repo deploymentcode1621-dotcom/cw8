@@ -11,7 +11,15 @@ const serif = Source_Serif_4({ subsets: ['latin'], weight: ['600', '700'] })
 // size controls the card shape on desktop: hero (2x2), wide (2x1), tall (1x2), base (1x1)
 // Tip: use wide/hero for landscape photos and tall for portrait photos so nothing gets badly cropped.
 
-const CATEGORIES = ['All', 'Operation Theatre', 'Critical Care', 'Diagnostics', 'Facilities', 'Our Team'] as const
+const CATEGORIES = [
+  'All',
+  'Operation Theatre',
+  'ICU & Critical Care',
+  'Diagnostics',
+  'Patient Services',
+  'Safety & Hygiene',
+  'Our Team',
+] as const
 
 type Category = (typeof CATEGORIES)[number]
 
@@ -26,223 +34,62 @@ type Item = {
 
 const G = '/images/gallery'
 
+// Video + poster live in /public/video/ (change these paths if your folder is named differently, e.g. /videos/)
+const VIDEO_SRC = '/video/lighting-building.mp4'
+const VIDEO_POSTER = '/video/lighting-building-poster.jpg'
+
+// Quick-jump cards beside the video (counts are calculated from ITEMS)
+const HIGHLIGHTS: { label: string; category: Exclude<Category, 'All'> }[] = [
+  { label: 'Operation Theatre', category: 'Operation Theatre' },
+  { label: 'ICU', category: 'ICU & Critical Care' },
+  { label: 'Patient Services', category: 'Patient Services' },
+  { label: 'Safety', category: 'Safety & Hygiene' },
+  { label: 'Diagnostics', category: 'Diagnostics' },
+  { label: 'Team', category: 'Our Team' },
+]
+
 const ITEMS: Item[] = [
-  {
-    src: `${G}/operation-theatre-overview.jpg`,
-    title: 'Modular Operation Theatre',
-    caption: 'Sterile, precision-equipped surgical suite with LED lighting and anaesthesia support',
-    alt: 'Modular operation theatre with operating table, twin LED surgical lights and anaesthesia machine',
-    category: 'Operation Theatre',
-    size: 'hero',
-  },
-  {
-    src: `${G}/icu-ventilator.jpg`,
-    title: 'ICU Ventilator Support',
-    caption: 'Advanced ventilators for round-the-clock respiratory care',
-    alt: 'Ventilator with monitor beside an ICU bed',
-    category: 'Critical Care',
-    size: 'tall',
-  },
-  {
-    src: `${G}/led-surgical-light.jpg`,
-    title: 'LED Surgical Lighting',
-    caption: 'Shadow-free illumination for every procedure',
-    alt: 'Close-up of a multi-head LED surgical light',
-    category: 'Operation Theatre',
-    size: 'base',
-  },
-  {
-    src: `${G}/nursing-staff.jpg`,
-    title: 'Our Nursing Staff',
-    caption: 'Caring hands at the heart of every recovery',
-    alt: 'Two nursing staff members standing at the operation theatre entrance',
-    category: 'Our Team',
-    size: 'tall',
-  },
-  {
-    src: `${G}/sonography-room.jpg`,
-    title: 'Sonography Room',
-    caption: 'Modern ultrasound imaging in a private, comfortable setting',
-    alt: 'Ultrasound machine next to an examination bed in the sonography room',
-    category: 'Diagnostics',
-    size: 'wide',
-  },
-  {
-    src: `${G}/modular-operation-theatre.jpg`,
-    title: 'Major Operation Theatre',
-    caption: 'Laminar airflow ceiling and seamless antimicrobial flooring',
-    alt: 'Major operation theatre with ceiling-mounted surgical lights and operating table',
-    category: 'Operation Theatre',
-    size: 'tall',
-  },
-  {
-    src: `${G}/general-ward.jpg`,
-    title: 'General Ward',
-    caption: 'Clean, spacious ward with privacy curtains and a nursing station',
-    alt: 'Long general ward with curtained bed bays and nursing station',
-    category: 'Facilities',
-    size: 'wide',
-  },
-  {
-    src: `${G}/crash-cart-defibrillator.jpg`,
-    title: 'Emergency Crash Cart',
-    caption: 'Defibrillator and emergency drugs, always within reach',
-    alt: 'Emergency crash cart with defibrillator and medicine drawers',
-    category: 'Critical Care',
-    size: 'base',
-  },
-  {
-    src: `${G}/surgical-instruments.jpg`,
-    title: 'Sterile Surgical Instruments',
-    caption: 'Carefully sterilised instruments, prepared for every case',
-    alt: 'Tray of sterilised stainless steel surgical instruments',
-    category: 'Operation Theatre',
-    size: 'wide',
-  },
-  {
-    src: `${G}/ultrasound-machine.jpg`,
-    title: 'Ultrasound Imaging',
-    caption: 'High-resolution scans for accurate diagnosis',
-    alt: 'Modern ultrasound machine with dual screens',
-    category: 'Diagnostics',
-    size: 'tall',
-  },
-  {
-    src: `${G}/icu-entrance.jpg`,
-    title: 'Restricted ICU Entry',
-    caption: 'Controlled access to protect critically ill patients',
-    alt: 'Stainless steel double doors at the ICU entrance',
-    category: 'Critical Care',
-    size: 'base',
-  },
-  {
-    src: `${G}/operation-theatre-surgical-lights.jpg`,
-    title: 'Surgical Suite',
-    caption: 'Where expertise meets technology',
-    alt: 'Operation theatre with twin surgical lights switched on above the operating table',
-    category: 'Operation Theatre',
-    size: 'wide',
-  },
-  {
-    src: `${G}/front-desk-team.jpg`,
-    title: 'Front Desk Team',
-    caption: 'A warm welcome and help at every step',
-    alt: 'Front desk staff standing at the reception counter',
-    category: 'Our Team',
-    size: 'tall',
-  },
-  {
-    src: `${G}/anaesthesia-workstation.jpg`,
-    title: 'Anaesthesia Workstation',
-    caption: 'Safe, closely monitored anaesthesia for every surgery',
-    alt: 'Anaesthesia workstation with breathing circuit and monitor',
-    category: 'Operation Theatre',
-    size: 'tall',
-  },
-  {
-    src: `${G}/patient-waiting-lounge.jpg`,
-    title: 'Family Waiting Lounge',
-    caption: 'A calm, comfortable space for families',
-    alt: 'Waiting lounge with wooden sofas and a coffee table',
-    category: 'Facilities',
-    size: 'wide',
-  },
-  {
-    src: `${G}/medical-gas-outlets.jpg`,
-    title: 'Central Oxygen Supply',
-    caption: 'Piped oxygen, vacuum and medical air at the bedside',
-    alt: 'Wall-mounted medical gas outlets with oxygen flowmeter and humidifier',
-    category: 'Critical Care',
-    size: 'base',
-  },
-  {
-    src: `${G}/surgical-scrub-station.jpg`,
-    title: 'Surgical Scrub Station',
-    caption: 'Strict hand hygiene before every procedure',
-    alt: 'Stainless steel surgical scrub sink',
-    category: 'Operation Theatre',
-    size: 'base',
-  },
-  {
-    src: `${G}/reception-desk.jpg`,
-    title: 'Reception',
-    caption: 'Registration and patient help desk',
-    alt: 'Hospital reception counter with wooden finish',
-    category: 'Facilities',
-    size: 'wide',
-  },
-  {
-    src: `${G}/minor-operation-theatre.jpg`,
-    title: 'Minor Operation Theatre',
-    caption: 'Dedicated suite for day-care and minor procedures',
-    alt: 'Minor operation theatre with operating table and LED surgical light',
-    category: 'Operation Theatre',
-    size: 'tall',
-  },
-  {
-    src: `${G}/multipara-patient-monitor.jpg`,
-    title: 'Multipara Patient Monitor',
-    caption: 'Continuous tracking of vital signs',
-    alt: 'Multipara patient monitor mounted on a medical pendant',
-    category: 'Critical Care',
-    size: 'base',
-  },
-  {
-    src: `${G}/cssd-autoclave-steriliser.jpg`,
-    title: 'CSSD Autoclave',
-    caption: 'High-pressure steam sterilisation for complete infection control',
-    alt: 'Stainless steel autoclave steriliser in the CSSD',
-    category: 'Facilities',
-    size: 'base',
-  },
-  {
-    src: `${G}/operation-theatre-operating-table.jpg`,
-    title: 'Operating Theatre',
-    caption: 'Designed for safety and efficiency',
-    alt: 'Operation theatre with electric operating table, instrument trolleys and monitors',
-    category: 'Operation Theatre',
-    size: 'wide',
-  },
-  {
-    src: `${G}/electrosurgical-unit.jpg`,
-    title: 'Electrosurgical Unit',
-    caption: 'Precise cutting and coagulation with less blood loss',
-    alt: 'Electrosurgical diathermy unit on a stand',
-    category: 'Operation Theatre',
-    size: 'base',
-  },
-  {
-    src: `${G}/icu-ventilator-bedside.jpg`,
-    title: 'Bedside Ventilation',
-    caption: 'Life support close to every critical bed',
-    alt: 'ICU ventilator positioned at the bedside',
-    category: 'Critical Care',
-    size: 'base',
-  },
-  {
-    src: `${G}/biomedical-waste-segregation.jpg`,
-    title: 'Biomedical Waste Management',
-    caption: 'Colour-coded segregation as per safety norms',
-    alt: 'Yellow, red, blue and white colour-coded biomedical waste bins',
-    category: 'Facilities',
-    size: 'wide',
-  },
-  {
-    src: `${G}/ot-control-panel.jpg`,
-    title: 'OT Control Panel',
-    caption: 'Temperature, humidity, lighting and gas alarms at a glance',
-    alt: 'Operation theatre control panel with clock, timer and climate controls',
-    category: 'Operation Theatre',
-    size: 'base',
-  },
-  {
-    src: `${G}/patient-lift.jpg`,
-    title: 'Patient Lift',
-    caption: 'Easy, step-free access to every floor',
-    alt: 'Stainless steel lift doors in the hospital lobby',
-    category: 'Facilities',
-    size: 'base',
-  },
+  // Row mix is tuned for the 4-column bento layout; grid-flow-dense fills any gaps.
+  { src: `${G}/operation-theatre-overview.jpg`, title: 'Modular Operation Theatre', caption: 'Sterile, precision-equipped surgical suite with LED lighting and anaesthesia support', alt: 'Modular operation theatre with operating table, twin LED surgical lights and anaesthesia machine', category: 'Operation Theatre', size: 'hero' },
+  { src: `${G}/icu-ventilator.jpg`, title: 'ICU Ventilator Support', caption: 'Advanced ventilators for round-the-clock respiratory care', alt: 'Ventilator with monitor beside an ICU bed', category: 'ICU & Critical Care', size: 'tall' },
+  { src: `${G}/sterile-zone.jpg`, title: 'Sterile Zone', caption: 'Restricted entry to keep surgical areas infection-free', alt: 'Sterile Zone, do not enter sign on a stainless steel door', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/main-reception.jpg`, title: 'Main Reception', caption: 'Registration, enquiries and a spacious waiting hall', alt: 'Wooden main reception counter with waiting hall seating', category: 'Patient Services', size: 'wide' },
+  { src: `${G}/nursing-staff.jpg`, title: 'Our Nursing Staff', caption: 'Caring hands at the heart of every recovery', alt: 'Two nursing staff members standing at the operation theatre entrance', category: 'Our Team', size: 'tall' },
+  { src: `${G}/icu-ward.jpg`, title: 'Intensive Care Unit', caption: 'Curtained ICU beds with a central nursing station for constant monitoring', alt: 'Intensive care unit with curtained bed bays and nursing station', category: 'ICU & Critical Care', size: 'wide' },
+  { src: `${G}/modular-operation-theatre.jpg`, title: 'Major Operation Theatre', caption: 'Laminar airflow ceiling and seamless antimicrobial flooring', alt: 'Major operation theatre with ceiling-mounted surgical lights and operating table', category: 'Operation Theatre', size: 'tall' },
+  { src: `${G}/sonography-room.jpg`, title: 'Sonography Room', caption: 'Modern ultrasound imaging in a private, comfortable setting', alt: 'Ultrasound machine next to an examination bed in the sonography room', category: 'Diagnostics', size: 'wide' },
+  { src: `${G}/casualty-emergency.jpg`, title: 'Casualty & Emergency', caption: 'Immediate care when every minute counts', alt: 'Entrance door to the casualty department', category: 'Patient Services', size: 'tall' },
+  { src: `${G}/crash-cart-defibrillator.jpg`, title: 'Emergency Crash Cart', caption: 'Defibrillator and emergency drugs, always within reach', alt: 'Emergency crash cart with defibrillator and medicine drawers', category: 'ICU & Critical Care', size: 'base' },
+  { src: `${G}/major-operation-theatre.jpg`, title: 'Surgical Suite', caption: 'Anaesthesia, monitoring and lighting arranged around the patient', alt: 'Wide view of the operation theatre with anaesthesia machine, operating table and surgical lights', category: 'Operation Theatre', size: 'wide' },
+  { src: `${G}/cssd-autoclave-steriliser.jpg`, title: 'CSSD Autoclave', caption: 'High-pressure steam sterilisation for complete infection control', alt: 'Stainless steel autoclave steriliser in the CSSD', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/ultrasound-machine.jpg`, title: 'Ultrasound Imaging', caption: 'High-resolution scans for accurate diagnosis', alt: 'Modern ultrasound machine with dual screens', category: 'Diagnostics', size: 'tall' },
+  { src: `${G}/family-lounge.jpg`, title: 'Family Lounge', caption: 'A bright, calm space for families to rest', alt: 'Family lounge with wooden sofas, coffee table and wood-panelled walls', category: 'Patient Services', size: 'tall' },
+  { src: `${G}/surgical-instruments.jpg`, title: 'Sterile Surgical Instruments', caption: 'Carefully sterilised instruments, prepared for every case', alt: 'Tray of sterilised stainless steel surgical instruments', category: 'Operation Theatre', size: 'wide' },
+  { src: `${G}/icu-entrance.jpg`, title: 'Restricted ICU Entry', caption: 'Controlled access to protect critically ill patients', alt: 'Stainless steel double doors at the ICU entrance', category: 'ICU & Critical Care', size: 'base' },
+  { src: `${G}/front-desk-team.jpg`, title: 'Front Desk Team', caption: 'A warm welcome and help at every step', alt: 'Front desk staff standing at the reception counter', category: 'Our Team', size: 'tall' },
+  { src: `${G}/hospital-emergency-codes.jpg`, title: 'Emergency Preparedness', caption: 'Emergency codes and first-aid protocols displayed for every staff member', alt: 'Notice board showing hospital emergency codes and needle-stick injury protocol', category: 'Safety & Hygiene', size: 'wide' },
+  { src: `${G}/ot-ceiling-pendants.jpg`, title: 'Ceiling-Mounted Pendants', caption: 'Gas, power and monitors kept off the floor for a safer theatre', alt: 'Operation theatre with ceiling-mounted medical pendants and surgical lights', category: 'Operation Theatre', size: 'tall' },
+  { src: `${G}/admin-billing.jpg`, title: 'Admin & Billing', caption: 'Quick, transparent billing and insurance help', alt: 'Wooden admin and billing counter', category: 'Patient Services', size: 'base' },
+  { src: `${G}/medical-gas-outlets.jpg`, title: 'Central Oxygen Supply', caption: 'Piped oxygen, vacuum and medical air at the bedside', alt: 'Wall-mounted medical gas outlets with oxygen flowmeter and humidifier', category: 'ICU & Critical Care', size: 'base' },
+  { src: `${G}/operation-theatre-surgical-lights.jpg`, title: 'Operating Theatre', caption: 'Where expertise meets technology', alt: 'Operation theatre with twin surgical lights switched on above the operating table', category: 'Operation Theatre', size: 'wide' },
+  { src: `${G}/hand-hygiene-scrub-area.jpg`, title: 'Hand Hygiene', caption: 'WHO hand-washing protocol at every scrub area', alt: 'WHO hand-wash poster above a Scrub Area sign', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/medical-store.jpg`, title: 'In-House Medical Store', caption: 'Medicines available on site, round the clock', alt: 'Medical store service window', category: 'Patient Services', size: 'base' },
+  { src: `${G}/anaesthesia-workstation.jpg`, title: 'Anaesthesia Workstation', caption: 'Safe, closely monitored anaesthesia for every surgery', alt: 'Anaesthesia workstation with breathing circuit and monitor', category: 'Operation Theatre', size: 'tall' },
+  { src: `${G}/floor-reception-staff.jpg`, title: 'Always Here to Help', caption: 'Friendly staff at every floor reception', alt: 'Staff member at a floor reception desk with waiting chairs', category: 'Our Team', size: 'tall' },
+  { src: `${G}/patient-waiting-lounge.jpg`, title: 'Waiting Lounge', caption: 'Comfortable seating for patients and visitors', alt: 'Waiting lounge with wooden sofas and a coffee table', category: 'Patient Services', size: 'wide' },
+  { src: `${G}/icu-ventilator-bedside.jpg`, title: 'Bedside Ventilation', caption: 'Life support close to every critical bed', alt: 'ICU ventilator positioned at the bedside', category: 'ICU & Critical Care', size: 'base' },
+  { src: `${G}/biomedical-waste-segregation.jpg`, title: 'Biomedical Waste Management', caption: 'Colour-coded segregation as per safety norms', alt: 'Yellow, red, blue and white colour-coded biomedical waste bins', category: 'Safety & Hygiene', size: 'wide' },
+  { src: `${G}/operation-theatre-two.jpg`, title: 'Second Operation Theatre', caption: 'Fully equipped to keep surgical schedules running smoothly', alt: 'Second operation theatre with operating table and ceiling pendant monitor', category: 'Operation Theatre', size: 'wide' },
+  { src: `${G}/multipara-patient-monitor.jpg`, title: 'Multipara Patient Monitor', caption: 'Continuous tracking of vital signs', alt: 'Multipara patient monitor mounted on a medical pendant', category: 'ICU & Critical Care', size: 'base' },
+  { src: `${G}/minor-operation-theatre.jpg`, title: 'Minor Operation Theatre', caption: 'Dedicated suite for day-care and minor procedures', alt: 'Minor operation theatre with operating table and LED surgical light', category: 'Operation Theatre', size: 'tall' },
+  { src: `${G}/fire-safety.jpg`, title: 'Fire Safety', caption: 'Extinguishers and RACE/PASS guidance on every floor', alt: 'Fire extinguisher beside a fire safety instruction chart', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/led-surgical-light.jpg`, title: 'LED Surgical Lighting', caption: 'Shadow-free illumination for every procedure', alt: 'Close-up of a multi-head LED surgical light', category: 'Operation Theatre', size: 'base' },
+  { src: `${G}/surgical-scrub-station.jpg`, title: 'Surgical Scrub Station', caption: 'Strict hand hygiene before every procedure', alt: 'Stainless steel surgical scrub sink', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/electrosurgical-unit.jpg`, title: 'Electrosurgical Unit', caption: 'Precise cutting and coagulation with less blood loss', alt: 'Electrosurgical diathermy unit with foot pedals', category: 'Operation Theatre', size: 'base' },
+  { src: `${G}/patient-lift.jpg`, title: 'Patient Lift', caption: 'Easy, step-free access to every floor', alt: 'Stainless steel lift doors in the hospital lobby', category: 'Patient Services', size: 'base' },
+  { src: `${G}/floor-scrubber-machine.jpg`, title: 'Mechanised Cleaning', caption: 'Floor scrubbers keep every corridor spotless', alt: 'Blue automatic floor scrubber machine', category: 'Safety & Hygiene', size: 'base' },
+  { src: `${G}/ot-entrance.jpg`, title: 'OT Entrance', caption: 'Airtight doors separate the sterile theatre complex', alt: 'Stainless steel double doors at the operation theatre entrance', category: 'Operation Theatre', size: 'base' },
+  { src: `${G}/ot-control-panel.jpg`, title: 'OT Control Panel', caption: 'Temperature, humidity, lighting and gas alarms at a glance', alt: 'Operation theatre control panel with clock, timer and climate controls', category: 'Operation Theatre', size: 'base' },
 ]
 
 const SPAN: Record<Item['size'], string> = {
@@ -265,6 +112,23 @@ export default function GalleryPage() {
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const lastFocusRef = useRef<HTMLElement | null>(null)
   const touchX = useRef<number | null>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+
+  // Autoplay the featured video (muted), unless the visitor prefers reduced motion
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    v.play().catch(() => {})
+  }, [])
+
+  const toggleVideo = useCallback(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (v.paused) v.play().catch(() => {})
+    else v.pause()
+  }, [])
 
   const visible = useMemo(
     () => (active === 'All' ? ITEMS : ITEMS.filter((i) => i.category === active)),
@@ -276,6 +140,16 @@ export default function GalleryPage() {
     setOpen(null)
     setActive(c)
   }, [])
+
+  // Highlight cards: switch filter, then scroll to the grid
+  const jumpTo = useCallback(
+    (c: Category) => {
+      selectCategory(c)
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document.getElementById('gallery')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+    },
+    [selectCategory]
+  )
 
   const openAt = useCallback((idx: number) => {
     lastFocusRef.current = document.activeElement as HTMLElement | null
@@ -307,6 +181,7 @@ export default function GalleryPage() {
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     closeBtnRef.current?.focus()
+    videoRef.current?.pause()
     return () => {
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
@@ -367,14 +242,105 @@ export default function GalleryPage() {
             className="gal-up mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-base"
             style={{ animationDelay: '.25s' }}
           >
-            Step inside Patil Multispeciality Hospital, Latur. Explore our modular operation theatres, critical care,
-            diagnostics and the dedicated people behind every patient&apos;s care.
+            Step inside Patil Multispeciality Hospital, Latur. Explore our modular operation theatres, ICU, diagnostics,
+            patient services, safety standards and the dedicated people behind every patient&apos;s care.
           </p>
         </div>
       </section>
 
+      {/* ── FEATURED VIDEO (portrait clip, shown in a tall card beside the intro) ── */}
+      <section className="bg-[#F8FAFC] pt-16" aria-labelledby="video-heading">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+          {/* Text */}
+          <div className="gal-up order-2 md:order-1" style={{ animationDelay: '.1s' }}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0891B2]/20 bg-[#0891B2]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0891B2]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2fd8a5]" />
+              Our Hospital at Night
+            </span>
+            <h2
+              id="video-heading"
+              className={`${serif.className} mt-5 text-3xl font-bold leading-tight tracking-tight text-[#0A1628] sm:text-4xl lg:text-5xl`}
+            >
+              A Landmark of Care, <span className="text-[#0891B2]">Shining in Latur</span>
+            </h2>
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-gray-600 sm:text-base">
+              Lit up and welcoming, Patil Multispeciality Hospital brings modular operation theatres, intensive care,
+              diagnostics and a caring team together under one roof, right here in Latur.
+            </p>
+
+            <ul className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3">
+              {HIGHLIGHTS.map((h) => (
+                <li key={h.label}>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(h.category)}
+                    className="group flex w-full flex-col rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-left shadow-sm outline-none transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0891B2] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                  >
+                    <span className={`${serif.className} text-2xl font-bold text-[#0A1628]`}>{COUNTS[h.category] ?? 0}</span>
+                    <span className="mt-0.5 text-[12.5px] font-semibold text-gray-500 transition-colors group-hover:text-[#0891B2]">
+                      {h.label} photos →
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Video card (9:16, matches the portrait clip so nothing is cropped) */}
+          <div className="gal-up order-1 mx-auto w-full max-w-[320px] md:order-2 md:max-w-none" style={{ animationDelay: '.2s' }}>
+            <div className="relative aspect-[9/16] overflow-hidden rounded-[2rem] border border-white/60 bg-[#0A1628] shadow-2xl shadow-[#0A1628]/30 ring-1 ring-[#0A1628]/10">
+              <video
+                ref={videoRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                src={VIDEO_SRC}
+                poster={VIDEO_POSTER}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="Night-time video of the Patil Multispeciality Hospital building decorated with lights"
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A1628]/85 via-transparent to-transparent" />
+
+              <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-md">
+                <span
+                  className="gal-pulse h-1.5 w-1.5 rounded-full bg-[#2fd8a5]"
+                  style={{ animation: playing ? 'galPulse 1.6s ease-in-out infinite' : 'none' }}
+                />
+                {playing ? 'Playing' : 'Paused'}
+              </span>
+
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+                <div>
+                  <p className={`${serif.className} text-lg font-bold leading-snug`}>Patil Multispeciality Hospital</p>
+                  <p className="text-xs text-white/70">Latur, Maharashtra</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleVideo}
+                  aria-label={playing ? 'Pause video' : 'Play video'}
+                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#0A1628] shadow-lg outline-none transition-transform duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-[#2fd8a5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1628]"
+                >
+                  {playing ? (
+                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+                    </svg>
+                  ) : (
+                    <svg className="ml-0.5 h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── GALLERY ── */}
-      <section className="bg-[#F8FAFC] pb-24 pt-14" aria-label="Photo gallery">
+      <section id="gallery" className="scroll-mt-24 bg-[#F8FAFC] pb-24 pt-16" aria-label="Photo gallery">
         <div className="mx-auto max-w-7xl px-4">
           {/* Filters */}
           <div className="mb-16 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter photos by category">
